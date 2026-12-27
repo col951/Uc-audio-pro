@@ -7,6 +7,7 @@ final class UCAudioEngine {
     private let compressor = UCCompressor()
     private let equalizer = UCEQ()
     private let reverb = UCReverb()
+    private let echo = UCEcho()
 
     var bassAmount: Float {
         get { tone.bassAmount }
@@ -53,6 +54,16 @@ final class UCAudioEngine {
         set { reverb.roomSize = newValue }
     }
 
+    var echoMix: Float {
+        get { echo.mix }
+        set { echo.mix = newValue }
+    }
+
+    var echoFeedback: Float {
+        get { echo.feedback }
+        set { echo.feedback = newValue }
+    }
+
     func process(
         input: UnsafePointer<Float>,
         output: UnsafeMutablePointer<Float>,
@@ -64,7 +75,8 @@ final class UCAudioEngine {
             let eqSound = equalizer.process(input[frame])
             let bassSound = tone.process(eqSound)
             let compressed = compressor.process(bassSound)
-            output[frame] = reverb.process(compressed)
+            let echoed = echo.process(compressed)
+            output[frame] = reverb.process(echoed)
         }
     }
 
@@ -72,5 +84,6 @@ final class UCAudioEngine {
         tone.reset()
         equalizer.reset()
         reverb.reset()
+        echo.reset()
     }
 }
