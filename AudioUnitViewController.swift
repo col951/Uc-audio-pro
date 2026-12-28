@@ -1,11 +1,12 @@
 
+
 import UIKit
 import AudioToolbox
 import CoreAudioKit
 
 final class AudioUnitViewController: AUViewController, AUAudioUnitFactory {
 
-    private var audioUnit: UCAudioUnit?
+    private var audioUnit: AUAudioUnit?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,12 +35,8 @@ final class AudioUnitViewController: AUViewController, AUAudioUnitFactory {
         view.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.centerXAnchor.constraint(
-                equalTo: view.centerXAnchor
-            ),
-            stack.centerYAnchor.constraint(
-                equalTo: view.centerYAnchor
-            )
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
     }
 
@@ -53,7 +50,6 @@ final class AudioUnitViewController: AUViewController, AUAudioUnitFactory {
         )
 
         audioUnit = unit
-
         return unit
     }
 }
