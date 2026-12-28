@@ -1,12 +1,11 @@
 
+<?
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-
     <key>NSExtension</key>
     <dict>
-
         <key>NSExtensionPointIdentifier</key>
         <string>com.apple.AudioUnit-UI</string>
 
@@ -19,31 +18,35 @@
             <array>
                 <dict>
                     <key>description</key>
-                    <string>UC Audio Pro</string>
+                    <string>UC Audio Pro Audio Effect</string>
+
                     <key>manufacturer</key>
                     <string>UWUC</string>
+
                     <key>name</key>
                     <string>Uwill Ucan: UC Audio Pro</string>
+
                     <key>sandboxSafe</key>
                     <true/>
+
                     <key>subtype</key>
                     <string>UCA1</string>
+
                     <key>tags</key>
                     <array>
                         <string>Effects</string>
                         <string>Dynamics</string>
                         <string>Equalizer</string>
-                        <string>Reverb</string>
                     </array>
+
                     <key>type</key>
                     <string>aufx</string>
+
                     <key>version</key>
                     <integer>1</integer>
                 </dict>
             </array>
         </dict>
-
     </dict>
-
 </dict>
 </plist>
