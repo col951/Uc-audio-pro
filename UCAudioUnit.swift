@@ -1,4 +1,5 @@
 
+
 import AVFoundation
 import AudioToolbox
 
@@ -9,6 +10,8 @@ final class UCAudioUnit: AUAudioUnit {
 
     private var inputBusArray: AUAudioUnitBusArray!
     private var outputBusArray: AUAudioUnitBusArray!
+
+    private let outputGain: Float = 0.85
 
     override var inputBusses: AUAudioUnitBusArray {
         inputBusArray
@@ -53,7 +56,7 @@ final class UCAudioUnit: AUAudioUnit {
         )
     }
 
-    override var internalRenderBlock: AUInternalRenderBlock? {
+    override var internalRenderBlock: AUInternalRenderBlock {
 
         return {
             actionFlags,
@@ -68,13 +71,36 @@ final class UCAudioUnit: AUAudioUnit {
                 return kAudioUnitErr_NoConnection
             }
 
-            return pullInputBlock(
+            let status = pullInputBlock(
                 actionFlags,
                 timestamp,
                 frameCount,
                 0,
                 outputData
             )
+
+            guard status == noErr else {
+                return status
+            }
+
+            let buffers = UnsafeMutableAudioBufferListPointer(outputData)
+
+            for buffer in buffers {
+                guard let data = buffer.mData else {
+                    continue
+                }
+
+                let channelCount = Int(buffer.mNumberChannels)
+                let sampleCount = Int(frameCount) * channelCount
+
+                let samples = data.assumingMemoryBound(to: Float.self)
+
+                for index in 0..<sampleCount {
+                    samples[index] *= outputGain
+                }
+            }
+
+            return noErr
         }
     }
 }
