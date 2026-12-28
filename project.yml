@@ -1,1 +1,44 @@
 
+name: UCAudioPro
+
+options:
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+
+  UCAudioPro:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.uwillucan.UCAudioPro
+        PRODUCT_NAME: UC Audio Pro
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.0"
+
+  UCAudioProExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - UCAudioUnit.swift
+      - UCAudioDSP.swift
+      - UCAudioEngine.swift
+      - UCCompressor.swift
+      - UCEQ.swift
+      - UCEcho.swift
+      - UCReverb.swift
+      - AudioUnitViewController.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.uwillucan.UCAudioPro.extension
+        PRODUCT_NAME: UCAudioProExtension
+        INFOPLIST_FILE: AudioUnitExtension/Info.plist
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "2"
+    dependencies:
+      - target: UCAudioPro
+        embed: true
