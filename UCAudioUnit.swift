@@ -1,6 +1,7 @@
 
 
 
+
 import AVFoundation
 import AudioToolbox
 
@@ -14,6 +15,13 @@ final class UCAudioUnit: AUAudioUnit {
 
     private let leftEngine = UCAudioEngine()
     private let rightEngine = UCAudioEngine()
+
+    private var storedParameterTree: AUParameterTree?
+
+    override var parameterTree: AUParameterTree? {
+        get { storedParameterTree }
+        set { storedParameterTree = newValue }
+    }
 
     override var inputBusses: AUAudioUnitBusArray {
         inputBusArray
@@ -56,6 +64,110 @@ final class UCAudioUnit: AUAudioUnit {
             busType: .output,
             busses: [outputBus]
         )
+
+        setupParameters()
+    }
+
+    private func setupParameters() {
+
+        let definitions: [(String, String, AUParameterAddress, AUValue, AUValue, AUValue)] = [
+            ("bass", "Bass", 0, 0, 2, 1),
+            ("outputGain", "Output Gain", 1, 0, 2, 1),
+            ("threshold", "Compressor Threshold", 2, 0.01, 1, 0.5),
+            ("ratio", "Compressor Ratio", 3, 1, 20, 4),
+            ("eqBass", "EQ Bass", 4, 0, 2, 1),
+            ("eqMid", "EQ Mid", 5, 0, 2, 1),
+            ("eqTreble", "EQ Treble", 6, 0, 2, 1),
+            ("reverbMix", "Reverb Mix", 7, 0, 1, 0.25),
+            ("roomSize", "Reverb Room Size", 8, 0, 0.95, 0.75),
+            ("echoMix", "Echo Mix", 9, 0, 1, 0.25),
+            ("echoFeedback", "Echo Feedback", 10, 0, 0.85, 0.35)
+        ]
+
+        let parameters = definitions.map { item in
+
+            let parameter = AUParameterTree.createParameter(
+                withIdentifier: item.0,
+                name: item.1,
+                address: item.2,
+                min: item.3,
+                max: item.4,
+                unit: .generic,
+                unitName: nil,
+                flags: [.flag_IsReadable, .flag_IsWritable],
+                valueStrings: nil,
+                dependentParameters: nil
+            )
+
+            parameter.value = item.5
+            return parameter
+        }
+
+        let tree = AUParameterTree.createTree(
+            withChildren: parameters
+        )
+
+        let left = leftEngine
+        let right = rightEngine
+
+        tree.implementorValueObserver = { parameter, value in
+
+            switch parameter.address {
+
+            case 0:
+                left.bassAmount = value
+                right.bassAmount = value
+
+            case 1:
+                left.outputGain = value
+                right.outputGain = value
+
+            case 2:
+                left.compressionThreshold = value
+                right.compressionThreshold = value
+
+            case 3:
+                left.compressionRatio = value
+                right.compressionRatio = value
+
+            case 4:
+                left.eqBass = value
+                right.eqBass = value
+
+            case 5:
+                left.eqMid = value
+                right.eqMid = value
+
+            case 6:
+                left.eqTreble = value
+                right.eqTreble = value
+
+            case 7:
+                left.reverbMix = value
+                right.reverbMix = value
+
+            case 8:
+                left.reverbRoomSize = value
+                right.reverbRoomSize = value
+
+            case 9:
+                left.echoMix = value
+                right.echoMix = value
+
+            case 10:
+                left.echoFeedback = value
+                right.echoFeedback = value
+
+            default:
+                break
+            }
+        }
+
+        tree.implementorValueProvider = { parameter in
+            return parameter.value
+        }
+
+        storedParameterTree = tree
     }
 
     override func reset() {
