@@ -18,6 +18,9 @@ targets:
         PRODUCT_NAME: UC Audio Pro
         TARGETED_DEVICE_FAMILY: "2"
         SWIFT_VERSION: "5.0"
+    dependencies:
+      - target: UCAudioProExtension
+        embed: true
 
   UCAudioProExtension:
     type: app-extension
@@ -39,6 +42,3 @@ targets:
         SWIFT_VERSION: "5.0"
         SKIP_INSTALL: YES
         TARGETED_DEVICE_FAMILY: "2"
-    dependencies:
-      - target: UCAudioPro
-        embed: true
