@@ -1,5 +1,6 @@
 
 
+
 import AVFoundation
 import AudioToolbox
 
@@ -11,7 +12,8 @@ final class UCAudioUnit: AUAudioUnit {
     private var inputBusArray: AUAudioUnitBusArray!
     private var outputBusArray: AUAudioUnitBusArray!
 
-    private let outputGain: Float = 0.85
+    private let leftEngine = UCAudioEngine()
+    private let rightEngine = UCAudioEngine()
 
     override var inputBusses: AUAudioUnitBusArray {
         inputBusArray
@@ -56,7 +58,16 @@ final class UCAudioUnit: AUAudioUnit {
         )
     }
 
+    override func reset() {
+        leftEngine.reset()
+        rightEngine.reset()
+        super.reset()
+    }
+
     override var internalRenderBlock: AUInternalRenderBlock {
+
+        let left = leftEngine
+        let right = rightEngine
 
         return {
             actionFlags,
@@ -85,18 +96,33 @@ final class UCAudioUnit: AUAudioUnit {
 
             let buffers = UnsafeMutableAudioBufferListPointer(outputData)
 
-            for buffer in buffers {
-                guard let data = buffer.mData else {
-                    continue
-                }
+            guard buffers.count == 2 else {
+                return kAudioUnitErr_FormatNotSupported
+            }
 
-                let channelCount = Int(buffer.mNumberChannels)
-                let sampleCount = Int(frameCount) * channelCount
+            for channel in 0..<2 {
+
+                guard
+                    buffers[channel].mNumberChannels == 1,
+                    let data = buffers[channel].mData
+                else {
+                    return kAudioUnitErr_FormatNotSupported
+                }
 
                 let samples = data.assumingMemoryBound(to: Float.self)
 
-                for index in 0..<sampleCount {
-                    samples[index] *= outputGain
+                if channel == 0 {
+                    left.process(
+                        input: samples,
+                        output: samples,
+                        frameCount: Int(frameCount)
+                    )
+                } else {
+                    right.process(
+                        input: samples,
+                        output: samples,
+                        frameCount: Int(frameCount)
+                    )
                 }
             }
 
